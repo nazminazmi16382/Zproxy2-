@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Z-PROXY v34.0 | Gallery Edit Node</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --pawxy-blue: #007AFF;
+            --pawxy-red: #FF3B30;
+            --bg: #ffffff;
+            --border: #E5E5EA;
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * { font-family: var(--font-main); -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; background: var(--bg); overflow: hidden; display: flex; flex-direction: column; }
+
+        /* Branding Bar */
+        .nazmi-header { background: #000; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-align: center; padding: 4px 0; text-transform: uppercase; }
+
+        /* Header */
+        .header { padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+        .menu-btn { cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: 8px; }
+        .menu-btn div { width: 20px; height: 2px; background: #333; border-radius: 2px; }
+        .search-logo { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid #ddd; }
+        .search-box { flex-grow: 1; background: #F2F2F7; border-radius: 20px; padding: 8px 15px; display: flex; }
+        input { border: none; background: transparent; width: 100%; outline: none; font-size: 14px; font-weight: 500; }
+
+        /* Sidebar */
+        .sidebar { position: fixed; top: 0; left: -280px; width: 280px; height: 100%; background: #fff; z-index: 100; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); padding: 30px 24px; }
+        .sidebar.active { left: 0; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.2); backdrop-filter: blur(4px); z-index: 99; opacity: 0; visibility: hidden; transition: 0.3s; }
+        .overlay.active { opacity: 1; visibility: visible; }
+
+        /* Menu UI */
+        .menu-item { display: flex; justify-content: space-between; align-items: center; background: #f8f8fa; padding: 15px; border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
+        .switch { width: 44px; height: 24px; background: #D1D1D6; border-radius: 20px; position: relative; transition: 0.3s; }
+        .switch::after { content: ''; position: absolute; width: 18px; height: 18px; background: #fff; border-radius: 50%; top: 3px; left: 3px; transition: 0.3s; }
+        .switch.on-blue { background: var(--pawxy-blue); }
+        .switch.on-red { background: var(--pawxy-red); }
+        .switch.on-blue::after, .switch.on-red::after { left: 23px; }
+
+        /* Content */
+        .content { flex-grow: 1; background: #fff; position: relative; }
+        iframe { width: 100%; height: 100%; border: none; }
+
+        /* Footer */
+        .footer { padding: 15px; border-top: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; }
+        .logo-wrap { transition: 0.5s; transform: scale(0); opacity: 0; height: 0; overflow: hidden; }
+        .logo-wrap.show { transform: scale(1); opacity: 1; height: auto; margin-bottom: 10px; }
+        .zproxy-img-big { width: 110px; border: 1px solid #000; border-radius: 8px; }
+
+        #gallery-input { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="nazmi-header">WEBSITE BY NAZMI</div>
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+    
+    <div class="sidebar" id="sidebar">
+        <h2 style="color:var(--pawxy-blue); font-weight:700; margin-bottom:20px;">Z-PROXY</h2>
+        
+        <div class="menu-item" onclick="toggleVPN()">
+            <span style="font-weight:600; font-size:13px">VPN PROTECTION</span>
+            <div class="switch" id="vpn-switch"></div>
+        </div>
+
+        <div class="menu-item" onclick="toggleEdit()">
+            <span style="font-weight:600; font-size:13px">EDIT NODE (TEKS)</span>
+            <div class="switch" id="edit-switch"></div>
+        </div>
+
+        <div class="menu-item" onclick="openGallery()">
+            <span style="font-weight:600; font-size:13px">INSERT & EDIT FOTO</span>
+            <span>🖼️</span>
+        </div>
+
+        <div class="menu-item" onclick="takeSnap(); toggleMenu();">
+            <span style="font-weight:600; font-size:13px">SCREENSHOT</span>
+            <span>📸</span>
+        </div>
+    </div>
+
+    <input type="file" id="gallery-input" accept="image/*" onchange="handleImage(event)">
+
+    <header class="header">
+        <div class="menu-btn" onclick="toggleMenu()">
+            <div></div><div style="margin:4px 0"></div><div></div>
+        </div>
+        <img src="Zproxy.jpg" alt="Logo" class="search-logo" onerror="this.src='https://placehold.co/40/007AFF/FFFFFF?text=Z'">
+        <div class="search-box">
+            <input type="text" id="target-url" placeholder="Search or type URL...">
+        </div>
+        <div id="led" style="width:8px; height:8px; border-radius:50%; background:#ccc;"></div>
+    </header>
+
+    <main class="content" id="view-port">
+        <iframe id="main-frame" src="https://www.google.com/search?igu=1"></iframe>
+    </main>
+
+    <footer class="footer">
+        <div class="logo-wrap show" id="logo-container">
+            <img src="Zproxy.jpg" alt="Z-PROXY" class="zproxy-img-big" onclick="this.parentElement.classList.remove('show')">
+        </div>
+        <div style="font-size:10px; font-weight:700; color:var(--pawxy-blue); cursor:pointer;" onclick="document.getElementById('logo-container').classList.add('show')">RESTORE LOGO</div>
+    </footer>
+
+<script>
+    const frame = document.getElementById('main-frame');
+    const input = document.getElementById('target-url');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const PROXY = "https://api.allorigins.win/raw?url=";
+
+    function toggleMenu() { sidebar.classList.toggle('active'); overlay.classList.toggle('active'); }
+    function openGallery() { document.getElementById('gallery-input').click(); }
+
+    function handleImage(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => injectEditableImage(e.target.result);
+            reader.readAsDataURL(file);
+        }
+        toggleMenu();
+    }
+
+    // FUNGSI INJECT DENGAN FITUR EDIT (MOVE & DELETE)
+    function injectEditableImage(src) {
+        try {
+            const doc = frame.contentDocument || frame.contentWindow.document;
+            const imgNode = doc.createElement('img');
+            imgNode.src = src;
+            
+            // Style awal gambar
+            imgNode.style.cssText = `
+                position: absolute;
+                top: 100px;
+                left: 50px;
+                width: 150px;
+                z-index: 10000;
+                border: 2px dashed var(--pawxy-blue);
+                cursor: move;
+                touch-action: none;
+            `;
+
+            // Fitur Hapus (Klik 2x)
+            imgNode.ondblclick = function() {
+                if(confirm("Hapus foto ini dari halaman?")) this.remove();
+            };
+
+            // Fitur Geser (Drag and Drop)
+            let isDragging = false;
+            imgNode.onmousedown = (e) => { isDragging = true; imgNode.style.border = "2px solid red"; };
+            doc.onmousemove = (e) => {
+                if(isDragging) {
+                    imgNode.style.left = (e.pageX - (imgNode.width/2)) + 'px';
+                    imgNode.style.top = (e.pageY - (imgNode.height/2)) + 'px';
+                }
+            };
+            doc.onmouseup = () => { isDragging = false; imgNode.style.border = "2px dashed var(--pawxy-blue)"; };
+
+            doc.body.appendChild(imgNode);
+            alert("FOTO BERHASIL DIMUAT!\n- Geser foto ke posisi mana saja.\n- Klik 2x untuk menghapus.");
+        } catch(e) {
+            alert("Harap buka website (misal: google.com) terlebih dahulu!");
+        }
+    }
+
+    function toggleVPN() { document.getElementById('vpn-switch').classList.toggle('on-blue'); }
+
+    function toggleEdit() {
+        const sw = document.getElementById('edit-switch');
+        try {
+            const doc = frame.contentDocument || frame.contentWindow.document;
+            if (doc.designMode === "on") {
+                doc.designMode = "off";
+                sw.classList.remove('on-red');
+            } else {
+                doc.designMode = "on";
+                sw.classList.add('on-red');
+                setTimeout(toggleMenu, 300);
+            }
+        } catch(e) { alert("Akses website melalui Search bar dahulu!"); }
+    }
+
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            let val = input.value.trim();
+            if (val.includes('.') && !val.includes(' ')) {
+                frame.src = PROXY + encodeURIComponent(val.startsWith('http') ? val : 'https://' + val);
+            } else {
+                frame.src = "https://www.google.com/search?q=" + encodeURIComponent(val) + "&igu=1";
+            }
+        }
+    });
+
+    const isLocal = window.location.hostname.includes("localhost") || window.location.protocol === "file:";
+    document.getElementById('led').style.background = isLocal ? "#34C759" : "#007AFF";
+</script>
+</body>
+</html>
